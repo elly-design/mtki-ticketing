@@ -361,9 +361,14 @@ export default function Home() {
                   >
                     Buy a copy
                   </Link>
-                  <Link to="/#programme" className="text-sm font-semibold text-brand-600 underline-offset-2 hover:underline">
+                  <a
+                    href="/Moledecc_Inauguration_Programme_Executive.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-semibold text-brand-600 underline-offset-2 hover:underline"
+                  >
                     Attending the ceremony? See the programme →
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
