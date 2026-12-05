@@ -70,7 +70,7 @@ export default function Navbar() {
             <NavLink
               key={l.label}
               to={l.to}
-              onClick={goTo(l.hash)}
+              onClick={l.hash ? goTo(l.hash) : undefined}
               className={({ isActive }) =>
                 `${desktopLink} ${!l.hash && isActive ? 'text-gold-300 after:w-full' : ''}`
               }
