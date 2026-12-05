@@ -5,8 +5,6 @@ import Icon from './Icons'
 const links = [
   { to: '/#story', label: 'Our Story', hash: 'story', icon: 'compass' },
   { to: '/board', label: 'Board', icon: 'users' },
-  { to: '/#programme', label: 'Programme', hash: 'programme', icon: 'calendar' },
-  { to: '/#tickets', label: 'Books', hash: 'tickets', icon: 'book' },
   { to: '/donate', label: 'Donate', icon: 'heart' },
 ]
 
