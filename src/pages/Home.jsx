@@ -68,7 +68,7 @@ export default function Home() {
                 to="/book"
                 className="group inline-flex items-center gap-2 rounded-full bg-gold-500 px-7 py-3.5 font-bold text-brand-950 shadow-lg shadow-gold-500/25 transition-all hover:bg-gold-400"
               >
-                Buy the book
+                Register
                 <Icon name="arrowRight" className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
