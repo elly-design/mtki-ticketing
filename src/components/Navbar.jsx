@@ -9,7 +9,7 @@ const links = [
 ]
 
 const actions = [
-  { to: '/book', label: 'Buy the book', desc: '“From the Valley to the Pulpit” — KSh 1,000', icon: 'book' },
+  { to: '/book', label: 'Register', desc: '“From the Valley to the Pulpit” — KSh 1,000', icon: 'book' },
   { to: '/donate', label: 'Donate', desc: 'Partner with the vision — give', icon: 'heart' },
   { to: '/apply', label: 'Apply', desc: 'Become an Associate Member', icon: 'users' },
 ]
@@ -95,7 +95,7 @@ export default function Navbar() {
               aria-expanded={ddOpen}
               className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-5 py-2.5 text-sm font-bold text-brand-950 shadow-md transition-all hover:bg-gold-400 hover:shadow-lg"
             >
-              Buy the Book
+              Register
               <Icon
                 name="chevronDown"
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${ddOpen ? 'rotate-180' : ''}`}
