@@ -18,10 +18,20 @@ async function main() {
   startExpireJob()
 
   const app = express()
-  app.use(morgan('dev'))
+  // Railway / reverse proxies
+  app.set('trust proxy', 1)
+  app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'))
   app.use(
     cors({
-      origin: config.corsOrigin,
+      origin(origin, cb) {
+        // Non-browser clients (curl, health checks) send no Origin
+        if (!origin) return cb(null, true)
+        if (config.corsOrigins.includes('*') || config.corsOrigins.includes(origin)) {
+          return cb(null, true)
+        }
+        console.warn(`[cors] blocked origin: ${origin}`)
+        return cb(null, false)
+      },
       credentials: true,
     }),
   )
@@ -42,9 +52,10 @@ async function main() {
   app.use(notFound)
   app.use(errorHandler)
 
-  app.listen(config.port, () => {
-    console.log(`[api] listening on http://localhost:${config.port}`)
+  app.listen(config.port, '0.0.0.0', () => {
+    console.log(`[api] listening on 0.0.0.0:${config.port}`)
     console.log(`[api] MPESA_MOCK=${config.mpesa.mock}`)
+    console.log(`[api] CORS origins: ${config.corsOrigins.join(', ')}`)
   })
 }
 

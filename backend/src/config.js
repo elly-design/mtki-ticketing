@@ -5,10 +5,18 @@ function bool(v, fallback = false) {
   return ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase())
 }
 
+/** Comma-separated browser origins allowed by CORS (e.g. local + Vercel). */
+function parseOrigins(raw) {
+  return String(raw || 'http://localhost:5173')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
 export const config = {
   port: Number(process.env.PORT) || 4000,
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/moledecc',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
   jwtSecret: process.env.JWT_SECRET || 'dev-only-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   adminUsername: process.env.ADMIN_USERNAME || 'admin',

@@ -1,5 +1,18 @@
 const ADMIN_TOKEN_KEY = 'mtv_admin_token'
 
+/**
+ * API base URL.
+ * - Local: leave unset → `/api` (Vite proxy to localhost:4000)
+ * - Vercel: set VITE_API_URL to the Railway public URL, e.g. https://xxx.up.railway.app
+ *   Requests go to `${VITE_API_URL}/api/...`
+ */
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
+function apiUrl(path) {
+  const p = path.startsWith('/') ? path : `/${path}`
+  return `${API_ORIGIN}/api${p}`
+}
+
 export function getAdminToken() {
   return sessionStorage.getItem(ADMIN_TOKEN_KEY)
 }
@@ -34,7 +47,7 @@ async function request(path, { method = 'GET', body, auth = false, headers = {} 
     if (token) opts.headers.Authorization = `Bearer ${token}`
   }
 
-  const res = await fetch(`/api${path}`, opts)
+  const res = await fetch(apiUrl(path), opts)
   const text = await res.text()
   let data = null
   try {
@@ -107,7 +120,7 @@ export const api = {
       auth: true,
       body: { ref, seatIndex },
     }),
-  adminExportCsvUrl: '/api/admin/export/bookings.csv',
+  adminExportCsvUrl: apiUrl('/admin/export/bookings.csv'),
 }
 
 export async function downloadBookingsCsv() {
