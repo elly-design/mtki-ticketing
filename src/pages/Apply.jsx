@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../components/Icons'
 import { EVENT } from '../data/content'
-import { recordApplication } from '../lib/store'
+import { api } from '../lib/api'
 
 const inputCls =
   'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
@@ -104,30 +104,34 @@ export default function Apply() {
     setContributions((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : [...xs, c]))
   }
 
-  function submit() {
+  async function submit() {
     setTouched(true)
     if (!valid) {
       setError('Please complete all required fields before submitting.')
       return
     }
     setError('')
-    const record = recordApplication({
-      title: form.title,
-      name: form.name.trim(),
-      designation: form.designation.trim(),
-      organization: form.organization.trim(),
-      gender: form.gender,
-      county: form.county.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      expertise: form.expertise === 'Other' ? form.expertiseOther.trim() : form.expertise,
-      bio: form.bio.trim(),
-      motivation: form.motivation.trim(),
-      contributions,
-      referral: form.referral,
-    })
-    setDone(record)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    try {
+      const record = await api.createApplication({
+        title: form.title,
+        name: form.name.trim(),
+        designation: form.designation.trim(),
+        organization: form.organization.trim(),
+        gender: form.gender,
+        county: form.county.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        expertise: form.expertise === 'Other' ? form.expertiseOther.trim() : form.expertise,
+        bio: form.bio.trim(),
+        motivation: form.motivation.trim(),
+        contributions,
+        referral: form.referral,
+      })
+      setDone(record)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (e) {
+      setError(e.message || 'Could not submit your application. Please try again.')
+    }
   }
 
   return (

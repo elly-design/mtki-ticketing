@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { EVENT } from '../data/content'
-import { fmtKsh } from '../lib/store'
+import { fmtKsh } from '../lib/api'
 import Icon from './Icons'
 
 /**

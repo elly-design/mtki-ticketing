@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "npm run dev --prefix backend",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
+
   "dependencies": {
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",

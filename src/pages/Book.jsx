@@ -2,12 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icons'
 import { BOOK_PRODUCT, EVENT } from '../data/content'
-import {
-  confirmPayment,
-  createBooking,
-  failBooking,
-  fmtKsh,
-} from '../lib/store'
+import { api, fmtKsh } from '../lib/api'
 
 const STEPS = ['Order', 'Registration', 'Review', 'Payment']
 
@@ -146,10 +141,10 @@ export default function Book() {
     [buyer],
   )
 
-  function toPayment() {
+  async function toPayment() {
     setError('')
     try {
-      const b = createBooking({
+      const b = await api.createBooking({
         categoryId: BOOK_PRODUCT.id,
         qty,
         buyer: {
@@ -171,7 +166,7 @@ export default function Book() {
     }
   }
 
-  function startStkPush() {
+  async function startStkPush() {
     if (!validatePhone(mpesaPhone)) {
       setError('Enter a valid M-Pesa number (e.g. 0712 345 678)')
       return
@@ -179,35 +174,52 @@ export default function Book() {
     setError('')
     setPayPhase('waiting')
     setWaitPct(0)
-    const DURATION = 6500
     const started = Date.now()
+    const DURATION = 6500
     const tick = setInterval(() => {
-      const pct = Math.min(100, ((Date.now() - started) / DURATION) * 100)
-      setWaitPct(pct)
-      if (pct >= 100) {
-        clearInterval(tick)
-        const mpesaRef = `QG${Math.random().toString(36).slice(2, 9).toUpperCase()}`
-        const paid = confirmPayment(booking.ref, mpesaRef)
-        if (paid) {
-          setBooking(paid)
-          setPayPhase('done')
-        } else {
-          setPayPhase('failed')
-          setFailReason('Could not verify the payment. Please try again.')
-        }
-      }
+      setWaitPct(Math.min(95, ((Date.now() - started) / DURATION) * 100))
     }, 120)
+    try {
+      await api.stkPush({ type: 'booking', ref: booking.ref, phone: mpesaPhone })
+      const status = await api.waitForPayment(booking.ref)
+      clearInterval(tick)
+      setWaitPct(100)
+      if (status.status === 'paid') {
+        const paid = await api.getBooking(booking.ref)
+        setBooking(paid)
+        setPayPhase('done')
+      } else {
+        setPayPhase('failed')
+        setFailReason('The M-Pesa prompt was declined or timed out. Your order was not placed.')
+      }
+    } catch (e) {
+      clearInterval(tick)
+      setPayPhase('failed')
+      setFailReason(e.message || 'Could not verify the payment. Please try again.')
+    }
   }
 
-  function cancelPayment() {
-    if (booking?.status === 'pending') failBooking(booking.ref, 'Guest cancelled checkout')
+  async function cancelPayment() {
+    if (booking?.status === 'pending') {
+      try {
+        await api.cancelBooking(booking.ref, 'Guest cancelled checkout')
+      } catch {
+        /* ignore */
+      }
+    }
     setBooking(null)
     setPayPhase('enter')
     setStep(3)
   }
 
-  function simulateDecline() {
-    if (booking?.status === 'pending') failBooking(booking.ref, 'M-Pesa request declined by user')
+  async function simulateDecline() {
+    if (booking?.status === 'pending') {
+      try {
+        await api.cancelBooking(booking.ref, 'M-Pesa request declined by user')
+      } catch {
+        /* ignore */
+      }
+    }
     setPayPhase('failed')
     setFailReason('The M-Pesa prompt was declined or timed out. Your order was not placed.')
   }

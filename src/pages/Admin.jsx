@@ -1,18 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../components/Icons'
 import { EVENT } from '../data/content'
 import {
-  adminLogin,
   adminLogout,
   admittedCount,
-  checkIn,
-  exportCsv,
+  api,
+  downloadBookingsCsv,
   fmtKsh,
   isAdmin,
-  loadDb,
-  stats,
-} from '../lib/store'
+} from '../lib/api'
 
 /* ---------------- Login ---------------- */
 
@@ -20,11 +17,20 @@ function Login({ onSuccess }) {
   const [user, setUser] = useState('')
   const [pass, setPass] = useState('')
   const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
-    if (adminLogin(user, pass)) onSuccess()
-    else setErr('Invalid credentials. Try the demo login shown below.')
+    setBusy(true)
+    setErr('')
+    try {
+      await api.adminLogin(user, pass)
+      onSuccess()
+    } catch {
+      setErr('Invalid credentials. Try the demo login shown below.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const inputCls =
@@ -44,8 +50,11 @@ function Login({ onSuccess }) {
           {err && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{err}</p>}
           <input className={inputCls} placeholder="Username" value={user} onChange={(e) => setUser(e.target.value)} autoFocus />
           <input className={inputCls} type="password" placeholder="Password" value={pass} onChange={(e) => setPass(e.target.value)} />
-          <button className="w-full rounded-full bg-brand-800 py-3.5 text-sm font-bold text-white transition-colors hover:bg-brand-700">
-            Sign in
+          <button
+            disabled={busy}
+            className="w-full rounded-full bg-brand-800 py-3.5 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+          >
+            {busy ? 'Signing in…' : 'Sign in'}
           </button>
           <p className="rounded-xl bg-slate-50 px-4 py-3 text-center text-xs text-slate-500">
             Demo login — user <code className="font-mono font-bold text-brand-800">admin</code>, password{' '}
@@ -85,7 +94,7 @@ function Overview({ s }) {
     { label: 'Guests checked in', value: s.checkedIn, icon: 'scan', tint: 'bg-gold-100 text-gold-600' },
     { label: 'Paid bookings', value: s.paidCount, icon: 'inbox', tint: 'bg-violet-100 text-violet-600' },
   ]
-  const maxSold = Math.max(1, ...s.byCategory.map((c) => c.sold))
+  const maxSold = Math.max(1, ...(s.byCategory || []).map((c) => c.sold))
 
   return (
     <div className="space-y-8">
@@ -105,7 +114,7 @@ function Overview({ s }) {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h3 className="font-display text-lg font-bold text-brand-950">Sales by category</h3>
           <div className="mt-5 space-y-5">
-            {s.byCategory.map((c) => (
+            {(s.byCategory || []).map((c) => (
               <div key={c.id}>
                 <div className="mb-1.5 flex items-center justify-between text-sm">
                   <span className="font-semibold text-slate-700">{c.name}</span>
@@ -127,8 +136,8 @@ function Overview({ s }) {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h3 className="font-display text-lg font-bold text-brand-950">Recent activity</h3>
           <ul className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-2">
-            {s.audit.length === 0 && <li className="text-sm text-slate-400">No activity yet.</li>}
-            {s.audit.slice(0, 12).map((a, i) => (
+            {(s.audit || []).length === 0 && <li className="text-sm text-slate-400">No activity yet.</li>}
+            {(s.audit || []).slice(0, 12).map((a, i) => (
               <li key={i} className="flex items-start gap-3 text-sm">
                 <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-gold-500" />
                 <div>
@@ -146,13 +155,13 @@ function Overview({ s }) {
   )
 }
 
-function Bookings({ s, refresh }) {
+function Bookings({ s }) {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('all')
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return s.bookings.filter((b) => {
+    return (s.bookings || []).filter((b) => {
       if (filter !== 'all' && b.status !== filter) return false
       if (!needle) return true
       return (
@@ -164,20 +173,12 @@ function Bookings({ s, refresh }) {
     })
   }, [s.bookings, q, filter])
 
-  function download() {
-    exportCsv(
-      [
-        ['Reference', 'Title', 'Name', 'Designation', 'Organisation', 'Gender', 'County', 'Email', 'Phone', 'Product', 'Copies', 'Total (KSh)', 'Status', 'M-Pesa Ref', 'Checked in', 'Ordered at', 'Partnership interest'],
-        ...rows.map((b) => [
-          b.ref, b.buyer.title || '', b.buyer.name, b.buyer.designation || '', b.buyer.organization || '',
-          b.buyer.gender || '', b.buyer.county || '', b.buyer.email, b.buyer.phone, b.categoryName,
-          b.qty, b.total, b.status, b.mpesaRef || '',
-          `${admittedCount(b)}/${b.seats ?? b.qty}`,
-          new Date(b.createdAt).toLocaleString(), b.buyer.partnership || '',
-        ]),
-      ],
-      `moledecc-bookings-${new Date().toISOString().slice(0, 10)}.csv`,
-    )
+  async function download() {
+    try {
+      await downloadBookingsCsv()
+    } catch (e) {
+      alert(e.message || 'Export failed')
+    }
   }
 
   const inputCls =
@@ -200,6 +201,7 @@ function Bookings({ s, refresh }) {
           <option value="paid">Paid</option>
           <option value="pending">Pending</option>
           <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled</option>
         </select>
         <button
           onClick={download}
@@ -268,7 +270,7 @@ function Bookings({ s, refresh }) {
         </table>
       </div>
       <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
-        {rows.length} booking{rows.length === 1 ? '' : 's'} shown · data refreshes live
+        {rows.length} booking{rows.length === 1 ? '' : 's'} shown
       </p>
     </div>
   )
@@ -278,16 +280,14 @@ function CheckInDesk({ refresh }) {
   const [code, setCode] = useState('')
   const [result, setResult] = useState(null)
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
     if (!code.trim()) return
-    // Accept either a raw ref (admits the whole outstanding party) or a scanned
-    // per-attendee QR payload "MOLEDECC|TICKET|MTV-XXX|<seat no.>|CAT"
     const parts = code.trim().split('|')
     const isPayload = parts[0].toUpperCase() === 'MOLEDECC'
     const ref = isPayload ? parts[2] : code
     const seat = isPayload ? parseInt(parts[3], 10) : null
-    const res = checkIn(ref, Number.isInteger(seat) ? seat : null)
+    const res = await api.adminCheckIn(ref, Number.isInteger(seat) ? seat : null)
     setResult(res)
     if (res.ok) {
       setCode('')
@@ -303,7 +303,7 @@ function CheckInDesk({ refresh }) {
         </span>
         <h3 className="mt-4 font-display text-xl font-bold text-brand-950">Entrance check-in</h3>
         <p className="mt-1 text-sm text-slate-500">
-          Scan a guest's QR code or type the booking reference (e.g. MTV-AB12CD).
+          Scan a guest&apos;s QR code or type the booking reference (e.g. MTV-AB12CD).
         </p>
         <form onSubmit={submit} className="mt-6 flex gap-2">
           <input
@@ -375,18 +375,43 @@ function CheckInDesk({ refresh }) {
 
 /* ---------------- Shell ---------------- */
 
+const emptyStats = {
+  revenue: 0,
+  itemsSold: 0,
+  checkedIn: 0,
+  paidCount: 0,
+  bookings: [],
+  byCategory: [],
+  audit: [],
+}
+
 export default function Admin() {
   const [authed, setAuthed] = useState(isAdmin)
   const [tab, setTab] = useState('overview')
-  const [s, setS] = useState(stats)
+  const [s, setS] = useState(emptyStats)
+  const [loadError, setLoadError] = useState('')
 
-  const refresh = () => setS(stats())
+  const refresh = useCallback(async () => {
+    try {
+      const stats = await api.adminStats()
+      setS(stats)
+      setLoadError('')
+    } catch (e) {
+      if (e.status === 401) {
+        adminLogout()
+        setAuthed(false)
+      } else {
+        setLoadError(e.message || 'Failed to load stats')
+      }
+    }
+  }, [])
 
   useEffect(() => {
-    const onDb = () => refresh()
-    window.addEventListener('mtv:db', onDb)
-    return () => window.removeEventListener('mtv:db', onDb)
-  }, [])
+    if (!authed) return
+    refresh()
+    const id = setInterval(refresh, 8000)
+    return () => clearInterval(id)
+  }, [authed, refresh])
 
   if (!authed) return <Login onSuccess={() => setAuthed(true)} />
 
@@ -435,8 +460,13 @@ export default function Admin() {
       </header>
 
       <div className="mx-auto max-w-7xl px-6 py-8">
+        {loadError && (
+          <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {loadError}
+          </p>
+        )}
         {tab === 'overview' && <Overview s={s} />}
-        {tab === 'bookings' && <Bookings s={s} refresh={refresh} />}
+        {tab === 'bookings' && <Bookings s={s} />}
         {tab === 'checkin' && <CheckInDesk refresh={refresh} />}
       </div>
     </main>

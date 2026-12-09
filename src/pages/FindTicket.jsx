@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../components/Icons'
 import TicketCard from '../components/TicketCard'
-import { findBookingsByContact, fmtKsh, getBooking } from '../lib/store'
+import { api, fmtKsh } from '../lib/api'
 
 export default function FindTicket() {
   const [mode, setMode] = useState('ref') // ref | contact
@@ -11,19 +11,30 @@ export default function FindTicket() {
   const [phone, setPhone] = useState('')
   const [results, setResults] = useState(null)
   const [searched, setSearched] = useState(false)
+  const [error, setError] = useState('')
 
   const inputCls =
     'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition-all placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
 
-  function search(e) {
+  async function search(e) {
     e.preventDefault()
-    if (mode === 'ref') {
-      const b = getBooking(ref)
-      setResults(b ? [b] : [])
-    } else {
-      setResults(findBookingsByContact(email, phone))
-    }
+    setError('')
     setSearched(true)
+    try {
+      if (mode === 'ref') {
+        try {
+          const b = await api.getBooking(ref)
+          setResults(b ? [b] : [])
+        } catch {
+          setResults([])
+        }
+      } else {
+        setResults(await api.findBookingsByContact(email, phone))
+      }
+    } catch (err) {
+      setResults([])
+      setError(err.message || 'Lookup failed')
+    }
   }
 
   return (
@@ -53,6 +64,12 @@ export default function FindTicket() {
               </button>
             ))}
           </div>
+
+          {error && (
+            <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+              {error}
+            </p>
+          )}
 
           <form onSubmit={search} className="mt-6 space-y-4">
             {mode === 'ref' ? (

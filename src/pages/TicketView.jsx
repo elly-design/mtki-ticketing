@@ -3,15 +3,26 @@ import { Link, useParams } from 'react-router-dom'
 import Icon from '../components/Icons'
 import TicketCard from '../components/TicketCard'
 import { EVENT } from '../data/content'
-import { fmtKsh, getBooking } from '../lib/store'
+import { api, fmtKsh } from '../lib/api'
 
 export default function TicketView() {
   const { ref } = useParams()
   const [booking, setBooking] = useState(undefined)
 
   useEffect(() => {
-    setBooking(getBooking(ref))
+    let cancelled = false
     window.scrollTo(0, 0)
+    api
+      .getBooking(ref)
+      .then((b) => {
+        if (!cancelled) setBooking(b)
+      })
+      .catch(() => {
+        if (!cancelled) setBooking(null)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [ref])
 
   return (

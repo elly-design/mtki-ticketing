@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../components/Icons'
 import { EVENT } from '../data/content'
-import { fmtKsh, recordDonation } from '../lib/store'
+import { api, fmtKsh } from '../lib/api'
 
 const PRESETS = [500, 1000, 2500, 5000, 10000]
 const KINDS = ['Donate', 'Partner', 'Sponsor']
@@ -48,7 +48,7 @@ export default function Donate() {
     validateEmail(donor.email) &&
     validatePhone(donor.phone)
 
-  function give() {
+  async function give() {
     setTouched(true)
     if (!valid) {
       setError('Please complete all required fields before giving.')
@@ -57,25 +57,41 @@ export default function Donate() {
     setError('')
     setPhase('waiting')
     setWaitPct(0)
-    const DURATION = 5500
     const started = Date.now()
+    const DURATION = 5500
     const tick = setInterval(() => {
-      const pct = Math.min(100, ((Date.now() - started) / DURATION) * 100)
-      setWaitPct(pct)
-      if (pct >= 100) {
-        clearInterval(tick)
-        const d = recordDonation({
-          amount,
-          kind,
-          name: donor.name.trim(),
-          email: donor.email.trim(),
-          phone: donor.phone.trim(),
-          anonymous,
-        })
-        setDonation(d)
-        setPhase('done')
-      }
+      setWaitPct(Math.min(95, ((Date.now() - started) / DURATION) * 100))
     }, 120)
+    try {
+      const pending = await api.createDonation({
+        amount,
+        kind,
+        name: donor.name.trim(),
+        email: donor.email.trim(),
+        phone: donor.phone.trim(),
+        anonymous,
+      })
+      await api.stkPush({ type: 'donation', ref: pending.ref, phone: donor.phone.trim() })
+      const status = await api.waitForPayment(pending.ref)
+      clearInterval(tick)
+      setWaitPct(100)
+      if (status.status === 'paid') {
+        setDonation({
+          ...pending,
+          status: 'paid',
+          mpesaRef: status.mpesaRef,
+          paidAt: status.paidAt,
+        })
+        setPhase('done')
+      } else {
+        setError('Payment was not completed. Please try again.')
+        setPhase('form')
+      }
+    } catch (e) {
+      clearInterval(tick)
+      setError(e.message || 'Could not process your gift. Please try again.')
+      setPhase('form')
+    }
   }
 
   return (
