@@ -205,6 +205,7 @@ export const GUESTS = [
   { name: 'Rt. Rev. Dr. Reuben Katite', role: 'Bishop, ACK Malindi Diocese', photo: '/images/reuben.jpg' },
   { name: 'Hon. Flora Chibule', role: 'Deputy Governor, Kilifi County', photo: '/images/chibule.jpg' },
   { name: 'Hon. Owen Baya', role: 'MP, Kilifi North Constituency', photo: '/images/owen.jpg' },
+  { name: 'Hon. Sen. Hassan Omar', role: 'MP, EALA', photo: '/images/hassano.jpg' },
   { name: 'Rt. Rev. Dr. Samson Mwaluda', role: 'Bishop Emeritus, ACK Taita Taveta Diocese', photo: '/images/mwaluda(2).png' },
   { name: 'Revd Canon Richard Otieno', role: 'Chief Executive Officer', photo: '/images/otieno(2).png' },
   { name: 'Ven. Dr. Simon Oriedo, HSC', role: 'Chief Book Reviewer', photo: '/images/simon(2).png' },
