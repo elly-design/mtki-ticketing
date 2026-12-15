@@ -13,14 +13,29 @@ function parseOrigins(raw) {
     .filter(Boolean)
 }
 
+const isProduction =
+  process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT_NAME
+
+/** Values published in this repo — never acceptable on a deployed API. */
+const PUBLISHED_SECRETS = ['moledecc2027', 'change-me-to-a-long-random-string', 'dev-only-change-me']
+
+function requiredSecret(name) {
+  const value = process.env[name]
+  if (!value?.trim()) throw new Error(`${name} must be set`)
+  if (isProduction && PUBLISHED_SECRETS.includes(value.trim())) {
+    throw new Error(`${name} is using a publicly known default — choose a new value`)
+  }
+  return value
+}
+
 export const config = {
   port: Number(process.env.PORT) || 4000,
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/moledecc',
   corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
-  jwtSecret: process.env.JWT_SECRET || 'dev-only-change-me',
+  jwtSecret: requiredSecret('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   adminUsername: process.env.ADMIN_USERNAME || 'admin',
-  adminPassword: process.env.ADMIN_PASSWORD || 'moledecc2027',
+  adminPassword: requiredSecret('ADMIN_PASSWORD'),
   pendingTtlMinutes: Number(process.env.PENDING_TTL_MINUTES) || 15,
   mpesa: {
     mock: bool(process.env.MPESA_MOCK, true),

@@ -14,7 +14,8 @@ function normalizeBuyer(buyer = {}) {
     gender: buyer.gender || '',
     county: String(buyer.county || '').trim(),
     email: String(buyer.email || '').trim().toLowerCase(),
-    phone: String(buyer.phone || '').trim(),
+    // Stored without separators so contact lookup can match it
+    phone: String(buyer.phone || '').replace(/[\s-]/g, ''),
     dietary: String(buyer.dietary || '').trim(),
     referral: buyer.referral || '',
     partnership: buyer.partnership || '',
@@ -71,6 +72,34 @@ export async function createBooking({ categoryId = 'book', qty, buyer, attendees
   return booking.toObject()
 }
 
+/** Fields safe to return to the public. Omits contact and personal details. */
+export function toPublicBooking(b) {
+  const out = {
+    ref: b.ref,
+    categoryId: b.categoryId,
+    categoryName: b.categoryName,
+    unitPrice: b.unitPrice,
+    qty: b.qty,
+    seats: b.seats,
+    subtotal: b.subtotal,
+    fee: b.fee,
+    total: b.total,
+    status: b.status,
+    channel: b.channel,
+    mpesaRef: b.mpesaRef,
+    paidAt: b.paidAt,
+    createdAt: b.createdAt,
+  }
+  // Admission tickets print the guest's name; merchandise orders do not
+  if (b.seats > 0) {
+    const { title, name, designation, organization } = b.buyer
+    out.buyer = { title, name, designation, organization }
+    out.attendees = b.attendees
+    out.checkedInSeats = b.checkedInSeats
+  }
+  return out
+}
+
 export async function cancelBooking(ref, reason = 'Guest cancelled checkout') {
   const booking = await Booking.findOne({ ref: String(ref).trim().toUpperCase() })
   if (!booking) throw new HttpError(404, 'Booking not found')
@@ -91,26 +120,28 @@ export async function getBookingByRef(ref) {
 export async function findBookingsByContact(email, phone) {
   const normEmail = String(email || '').replace(/\s+/g, '').toLowerCase()
   const normPhone = String(phone || '').replace(/\s+/g, '')
-  if (!normEmail && !normPhone) return []
+  // Both must match, so knowing only someone's phone or email reveals nothing
+  if (!normEmail || !normPhone) return []
 
-  const or = []
-  if (normEmail) or.push({ 'buyer.email': normEmail })
-  if (normPhone) {
-    // Match common Kenya formats loosely
-    const digits = normPhone.replace(/\D/g, '')
-    const variants = new Set([normPhone, digits])
-    if (digits.startsWith('254') && digits.length >= 12) {
-      variants.add(`0${digits.slice(3)}`)
-      variants.add(`+${digits}`)
-    }
-    if (digits.startsWith('0') && digits.length === 10) {
-      variants.add(`254${digits.slice(1)}`)
-      variants.add(`+254${digits.slice(1)}`)
-    }
-    or.push({ 'buyer.phone': { $in: [...variants] } })
+  // Match common Kenya formats loosely
+  const digits = normPhone.replace(/\D/g, '')
+  const variants = new Set([normPhone, digits])
+  if (digits.startsWith('254') && digits.length >= 12) {
+    variants.add(`0${digits.slice(3)}`)
+    variants.add(`+${digits}`)
+  }
+  if (digits.startsWith('0') && digits.length === 10) {
+    variants.add(`254${digits.slice(1)}`)
+    variants.add(`+254${digits.slice(1)}`)
   }
 
-  return Booking.find({ status: 'paid', $or: or }).sort({ createdAt: -1 }).lean()
+  return Booking.find({
+    status: 'paid',
+    'buyer.email': normEmail,
+    'buyer.phone': { $in: [...variants] },
+  })
+    .sort({ createdAt: -1 })
+    .lean()
 }
 
 export function admittedCount(b) {

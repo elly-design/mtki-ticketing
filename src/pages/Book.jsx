@@ -186,7 +186,7 @@ export default function Book() {
       setWaitPct(100)
       if (status.status === 'paid') {
         const paid = await api.getBooking(booking.ref)
-        setBooking(paid)
+        setBooking({ ...booking, ...paid })
         setPayPhase('done')
       } else {
         setPayPhase('failed')
@@ -650,7 +650,7 @@ export default function Book() {
 
         <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-brand-300">
           <Icon name="shield" className="h-4 w-4" />
-          Demo build — the M-Pesa push is simulated. Your order is confirmed only after payment is verified.
+          Your order is confirmed only after payment is verified.
         </p>
       </div>
     </main>

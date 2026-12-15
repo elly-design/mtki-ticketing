@@ -36,7 +36,7 @@ export default function TicketView() {
             <h1 className="mt-4 font-display text-2xl font-bold text-brand-950">Ticket not found</h1>
             <p className="mt-2 text-sm text-slate-500">
               We couldn't find a booking with reference <span className="font-mono font-semibold">{ref}</span>.
-              Check the code or look up your booking by email.
+              Check the code or look up your booking by email and phone.
             </p>
             <Link
               to="/find-ticket"

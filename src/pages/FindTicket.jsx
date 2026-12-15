@@ -43,7 +43,7 @@ export default function FindTicket() {
         <div className="text-center">
           <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Find my order</h1>
           <p className="mt-2 text-sm text-brand-200">
-            Enter your order reference, or the email / phone used when ordering.
+            Enter your order reference, or both the email and phone used when ordering.
           </p>
         </div>
 
@@ -51,7 +51,7 @@ export default function FindTicket() {
           <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
             {[
               ['ref', 'By reference'],
-              ['contact', 'By email / phone'],
+              ['contact', 'By email + phone'],
             ].map(([m, label]) => (
               <button
                 key={m}
@@ -91,13 +91,13 @@ export default function FindTicket() {
                   <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Email used for the order
                   </span>
-                  <input className={inputCls} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <input className={inputCls} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
                 </label>
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Or phone number
+                    Phone number used for the order
                   </span>
-                  <input className={inputCls} placeholder="0712 345 678" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <input className={inputCls} placeholder="0712 345 678" value={phone} onChange={(e) => setPhone(e.target.value)} required />
                 </label>
               </>
             )}

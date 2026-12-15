@@ -297,7 +297,7 @@ export default function Donate() {
               </button>
               <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
                 <Icon name="shield" className="h-4 w-4" />
-                Demo build — the M-Pesa push is simulated. Prefer another method? Call {EVENT.contact.phone}.
+                Prefer another method? Call {EVENT.contact.phone}.
               </p>
             </div>
           )}

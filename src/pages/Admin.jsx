@@ -27,7 +27,7 @@ function Login({ onSuccess }) {
       await api.adminLogin(user, pass)
       onSuccess()
     } catch {
-      setErr('Invalid credentials. Try the demo login shown below.')
+      setErr('Invalid credentials. Please try again.')
     } finally {
       setBusy(false)
     }
@@ -56,10 +56,6 @@ function Login({ onSuccess }) {
           >
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
-          <p className="rounded-xl bg-slate-50 px-4 py-3 text-center text-xs text-slate-500">
-            Demo login — user <code className="font-mono font-bold text-brand-800">admin</code>, password{' '}
-            <code className="font-mono font-bold text-brand-800">moledecc2027</code>
-          </p>
         </form>
         <Link to="/" className="mt-6 block text-center text-sm text-brand-300 hover:text-gold-300">
           ← Back to public site

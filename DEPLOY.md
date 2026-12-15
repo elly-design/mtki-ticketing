@@ -18,14 +18,18 @@ mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/moledecc?retryWrites=true&w=majo
 1. Push this repo to GitHub (if it is not already).
 2. [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub**.
 3. Select the repo. Set **Root Directory** to `backend`.
+   In the service settings, also set (do not rely on `railway.toml`, see below):
+   - **Builder**: Railpack (the default)
+   - **Start Command**: `npm start`
+   - **Healthcheck Path**: `/api/health`
 4. Add variables (Variables tab):
 
 | Variable | Value |
 |----------|--------|
 | `MONGODB_URI` | Atlas SRV URI from step 1 |
-| `JWT_SECRET` | long random string |
+| `JWT_SECRET` | **required** — output of `openssl rand -hex 32` |
 | `ADMIN_USERNAME` | `admin` |
-| `ADMIN_PASSWORD` | strong password |
+| `ADMIN_PASSWORD` | **required** — new strong password, set **before the first deploy** |
 | `CORS_ORIGIN` | `https://YOUR_VERCEL_DOMAIN` (add after Vercel deploy; comma-separate local if needed) |
 | `MPESA_MOCK` | `true` |
 | `NODE_ENV` | `production` |
@@ -33,7 +37,11 @@ mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/moledecc?retryWrites=true&w=majo
 5. Generate a public domain (**Settings** → **Networking** → **Generate Domain**).
 6. Confirm health: `https://YOUR_RAILWAY_DOMAIN/api/health` → `{"ok":true,...}`.
 
-Railway uses [`backend/railway.toml`](backend/railway.toml) (`npm start`, healthcheck `/api/health`). `PORT` is injected automatically.
+`PORT` is injected automatically.
+
+The API refuses to start if `JWT_SECRET` or `ADMIN_PASSWORD` is missing or uses a value published in this repo. `ADMIN_PASSWORD` is only read when the admin user is first created; changing it later does not change the login.
+
+**About `backend/railway.toml`:** Railway does not look for it inside the Root Directory, and it has deprecated config files (existing ones work for legacy services until 2027-01-01). Use the dashboard settings above instead.
 
 ## 3. Vercel (frontend)
 
@@ -62,6 +70,7 @@ CORS_ORIGIN=https://your-app.vercel.app,https://your-app-git-main-xxx.vercel.app
 
 1. Open the Vercel URL → Home loads.
 2. `/book` → complete checkout → mock M-Pesa should confirm in a few seconds.
+   While `MPESA_MOCK=true`, every page shows a "DEMO SITE" banner.
 3. `/admin` → sign in with Railway `ADMIN_*` credentials.
 4. `GET /api/health` on Railway still returns ok.
 
@@ -79,4 +88,5 @@ CORS_ORIGIN=https://your-app.vercel.app,https://your-app-git-main-xxx.vercel.app
 
 - `VITE_*` vars are baked in at **build** time — change `VITE_API_URL` → redeploy Vercel.
 - Do not commit real `.env` files (already gitignored).
-- Real M-Pesa later: set `MPESA_MOCK=false`, fill Daraja keys, set `MPESA_CALLBACK_URL=https://YOUR_RAILWAY_DOMAIN/api/webhooks/mpesa`.
+- **Do not set `MPESA_MOCK=false` yet.** The M-Pesa callback is not verified, so anyone can forge a successful payment. Confirm each payment with Safaricom and check the amount first.
+- Real M-Pesa, once that is fixed: set `MPESA_MOCK=false`, fill Daraja keys, set `MPESA_CALLBACK_URL=https://YOUR_RAILWAY_DOMAIN/api/webhooks/mpesa`.

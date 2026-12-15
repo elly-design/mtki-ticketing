@@ -1,10 +1,12 @@
 import { Router } from 'express'
+import { config } from '../config.js'
 import { BOOK_PRODUCT, EVENT } from '../config/catalog.js'
 
 const router = Router()
 
 router.get('/', (_req, res) => {
   res.json({
+    mockPayments: config.mpesa.mock,
     event: {
       company: EVENT.company,
       shortName: EVENT.shortName,

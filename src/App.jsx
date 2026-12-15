@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import DemoBanner from './components/DemoBanner'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import Admin from './pages/Admin'
@@ -61,6 +62,7 @@ function Shell() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       {!isAdmin && <Footer />}
+      <DemoBanner />
     </>
   )
 }

@@ -6,7 +6,9 @@ import { AdminUser } from './models/AdminUser.js'
 export async function connectDb() {
   mongoose.set('strictQuery', true)
   await mongoose.connect(config.mongoUri)
-  console.log(`[db] connected ${config.mongoUri}`)
+  // Never log the URI itself — it contains the database password
+  const { host, name } = mongoose.connection
+  console.log(`[db] connected ${host}/${name}`)
 }
 
 export async function seedAdmin() {
