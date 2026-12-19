@@ -21,3 +21,5 @@ export async function seedAdmin() {
   })
   console.log(`[db] seeded admin user "${config.adminUsername}"`)
 }
+
+// test
