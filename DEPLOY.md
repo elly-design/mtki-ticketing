@@ -31,6 +31,7 @@ mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/moledecc?retryWrites=true&w=majo
 | `ADMIN_USERNAME` | `admin` |
 | `ADMIN_PASSWORD` | **required** — new strong password, set **before the first deploy** |
 | `CORS_ORIGIN` | `https://YOUR_VERCEL_DOMAIN` (add after Vercel deploy; comma-separate local if needed) |
+| `BOOK_STOCK` | `1000` (total copies for sale) |
 | `MPESA_MOCK` | `true` |
 | `NODE_ENV` | `production` |
 

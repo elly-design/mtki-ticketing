@@ -9,10 +9,16 @@ export default function Footer() {
         <div className="sm:col-span-2">
           <div className="flex items-center gap-3">
             <img
-              src="/images/ventures-blue.png"
+              src="/images/moledecc-emblem.png"
               alt="Moledecc Transformation Ventures Limited"
-              className="h-12 w-auto sm:h-14"
+              className="h-12 sm:h-14 w-auto shrink-0"
             />
+            <span className="leading-none">
+              <span className="block font-display text-xl sm:text-2xl font-bold tracking-wide text-white">MOLEDECC</span>
+              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300 sm:text-[11px]">
+                Transformation Ventures Limited
+              </span>
+            </span>
           </div>
           <p className="mt-4 font-display text-base italic leading-snug text-gold-300">
             {EVENT.tagline}.

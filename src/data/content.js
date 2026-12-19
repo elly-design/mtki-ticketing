@@ -22,7 +22,7 @@ export const EVENT = {
       'A story of a man who endured years of hardship as preparation for ministry — and the leadership lessons learnt along the way.',
   },
   contact: {
-    email: 'events@moledecc.co.ke',
+    email: 'moledeccleadership@gmail.com',
     phone: '0723 463 564',
     whatsapp: '0723 463 564',
     rsvp: [

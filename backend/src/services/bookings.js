@@ -4,6 +4,7 @@ import { Booking } from '../models/Booking.js'
 import { HttpError } from '../middleware/error.js'
 import { writeAudit } from './audit.js'
 import { uniqueRef } from './refs.js'
+import { getBookStock } from './stock.js'
 
 function normalizeBuyer(buyer = {}) {
   return {
@@ -34,6 +35,19 @@ export async function createBooking({ categoryId = 'book', qty, buyer, attendees
   const maxUnits = product.maxUnits ?? EVENT.maxPerBooking
   if (quantity > maxUnits) {
     throw new HttpError(400, `Maximum ${maxUnits} item(s) per booking`)
+  }
+
+  if (product.id === BOOK_PRODUCT.id) {
+    const { available } = await getBookStock()
+    if (available !== null && quantity > available) {
+      throw new HttpError(
+        409,
+        available === 0
+          ? 'Sorry, all copies have been sold'
+          : `Only ${available} cop${available === 1 ? 'y' : 'ies'} left`,
+        'out_of_stock',
+      )
+    }
   }
 
   const normalized = normalizeBuyer(buyer)

@@ -58,12 +58,18 @@ export default function Navbar() {
       } ${scrolled ? 'py-2' : 'py-4'}`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center">
+        <Link to="/" className="flex items-center gap-3" aria-label="Moledecc Transformation Ventures Limited — home">
           <img
-            src="/images/ventures-blue.png"
-            alt="Moledecc Transformation Ventures Limited"
-            className="h-10 w-auto sm:h-12"
+            src="/images/moledecc-emblem.png"
+            alt=""
+            className="h-10 sm:h-12 w-auto shrink-0"
           />
+          <span className="leading-none">
+            <span className="block font-display text-lg sm:text-xl font-bold tracking-wide text-white">MOLEDECC</span>
+            <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300 sm:text-[11px]">
+              Transformation Ventures Limited
+            </span>
+          </span>
         </Link>
 
         {/* ---- Desktop & large tablet nav (lg+) ---- */}

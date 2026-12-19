@@ -36,6 +36,8 @@ export const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   adminUsername: process.env.ADMIN_USERNAME || 'admin',
   adminPassword: requiredSecret('ADMIN_PASSWORD'),
+  // Total copies of the book for sale; unset = no limit (only 'sold' is shown)
+  bookStock: Number(process.env.BOOK_STOCK) > 0 ? Math.floor(Number(process.env.BOOK_STOCK)) : null,
   pendingTtlMinutes: Number(process.env.PENDING_TTL_MINUTES) || 15,
   mpesa: {
     mock: bool(process.env.MPESA_MOCK, true),
@@ -51,6 +53,6 @@ export const config = {
     port: Number(process.env.SMTP_PORT) || 587,
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
-    from: process.env.EMAIL_FROM || 'MOLEDECC <events@moledecc.co.ke>',
+    from: process.env.EMAIL_FROM || 'MOLEDECC <moledeccleadership@gmail.com>',
   },
 }

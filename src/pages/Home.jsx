@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BookStock from '../components/BookStock'
 import Countdown from '../components/Countdown'
 import Icon from '../components/Icons'
 import Reveal from '../components/Reveal'
+import { useBookStock } from '../lib/api'
 import { EVENT, FAQS, GUESTS, HERO_SLIDES, JOURNEY, PROGRAM, SERVICES } from '../data/content'
 
 function SectionHeading({ kicker, title, center = false, dark = false }) {
@@ -21,6 +23,8 @@ function SectionHeading({ kicker, title, center = false, dark = false }) {
 export default function Home() {
   const [openFaq, setOpenFaq] = useState(0)
   const [slide, setSlide] = useState(0)
+  const bookStock = useBookStock()
+  const bookSoldOut = bookStock?.total != null && bookStock.available === 0
 
   useEffect(() => {
     const t = setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 6000)
@@ -350,17 +354,25 @@ export default function Home() {
                   ))}
                 </ul>
 
+                <BookStock stock={bookStock} className="mt-6 max-w-sm" />
+
                 <div className="mt-7 flex flex-wrap items-center gap-5">
                   <p>
                     <span className="font-display text-4xl font-bold text-brand-950">KSh 1,000</span>
                     <span className="text-sm text-slate-500"> / copy</span>
                   </p>
-                  <Link
-                    to="/book"
-                    className="rounded-full bg-gold-500 px-8 py-3.5 text-sm font-bold text-brand-950 shadow-lg shadow-gold-500/25 transition-colors hover:bg-gold-400"
-                  >
-                    Buy a copy
-                  </Link>
+                  {bookSoldOut ? (
+                    <span className="rounded-full bg-slate-200 px-8 py-3.5 text-sm font-bold text-slate-500">
+                      Sold out
+                    </span>
+                  ) : (
+                    <Link
+                      to="/book"
+                      className="rounded-full bg-gold-500 px-8 py-3.5 text-sm font-bold text-brand-950 shadow-lg shadow-gold-500/25 transition-colors hover:bg-gold-400"
+                    >
+                      Buy a copy
+                    </Link>
+                  )}
                   <a
                     href="/Moledecc_Inauguration_Programme_Executive.pdf"
                     target="_blank"

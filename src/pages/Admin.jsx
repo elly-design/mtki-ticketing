@@ -86,7 +86,12 @@ function StatusBadge({ status }) {
 function Overview({ s }) {
   const cards = [
     { label: 'Revenue collected', value: fmtKsh(s.revenue), icon: 'chart', tint: 'bg-emerald-100 text-emerald-600' },
-    { label: 'Copies sold', value: s.itemsSold, icon: 'book', tint: 'bg-brand-100 text-brand-600' },
+    {
+      label: s.bookStock?.total != null ? `Copies sold · ${s.bookStock.available} left` : 'Copies sold',
+      value: s.bookStock?.total != null ? `${s.itemsSold} / ${s.bookStock.total}` : s.itemsSold,
+      icon: 'book',
+      tint: 'bg-brand-100 text-brand-600',
+    },
     { label: 'Guests checked in', value: s.checkedIn, icon: 'scan', tint: 'bg-gold-100 text-gold-600' },
     { label: 'Paid bookings', value: s.paidCount, icon: 'inbox', tint: 'bg-violet-100 text-violet-600' },
   ]
@@ -115,13 +120,16 @@ function Overview({ s }) {
                 <div className="mb-1.5 flex items-center justify-between text-sm">
                   <span className="font-semibold text-slate-700">{c.name}</span>
                   <span className="text-xs text-slate-500">
-                    {c.capacity == null ? `${c.sold} sold` : `${c.sold}/${c.capacity} sold`} · {fmtKsh(c.revenue)}
+                    {c.capacity == null
+                      ? `${c.sold} sold`
+                      : `${c.sold}/${c.capacity} sold · ${c.remaining} left${c.reserved ? ` (${c.reserved} awaiting payment)` : ''}`}{' '}
+                    · {fmtKsh(c.revenue)}
                   </span>
                 </div>
                 <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                   <div
                     className={`h-full rounded-full ${c.accent === 'gold' ? 'bg-gold-500' : 'bg-brand-600'}`}
-                    style={{ width: `${(c.sold / maxSold) * 100}%` }}
+                    style={{ width: `${(c.sold / (c.capacity || maxSold)) * 100}%` }}
                   />
                 </div>
               </div>

@@ -11,6 +11,7 @@ import { loginLimiter } from '../middleware/rateLimit.js'
 import { HttpError } from '../middleware/error.js'
 import { admittedCount, checkIn } from '../services/bookings.js'
 import { writeAudit } from '../services/audit.js'
+import { getBookStock } from '../services/stock.js'
 
 const router = Router()
 
@@ -40,14 +41,16 @@ router.get('/stats', async (_req, res, next) => {
     const ticketsSold = paid.reduce((s, b) => s + (b.seats ?? b.qty), 0)
     const itemsSold = paid.reduce((s, b) => s + b.qty, 0)
     const checkedIn = paid.reduce((s, b) => s + admittedCount(b), 0)
+    const stock = await getBookStock()
     const bookPaid = paid.filter((b) => b.categoryId === BOOK_PRODUCT.id)
     const byCategory = [
       {
         ...BOOK_PRODUCT,
         sold: bookPaid.reduce((s, b) => s + b.qty, 0),
-        reserved: 0,
-        remaining: null,
-        pool: null,
+        capacity: stock.total,
+        reserved: stock.reserved,
+        remaining: stock.available,
+        pool: stock.total,
         status: EVENT.salesOpen ? 'available' : 'closed',
         revenue: bookPaid.reduce((s, b) => s + b.subtotal, 0),
       },
@@ -64,6 +67,7 @@ router.get('/stats', async (_req, res, next) => {
       paidCount: paid.length,
       pendingCount: bookings.filter((b) => b.status === 'pending').length,
       byCategory,
+      bookStock: stock,
       audit,
       donationsCount: await Donation.countDocuments({ status: 'paid' }),
       applicationsCount: await Application.countDocuments(),

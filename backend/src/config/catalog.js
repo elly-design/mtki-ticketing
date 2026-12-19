@@ -19,7 +19,7 @@ export const EVENT = {
     title: 'From the Valley to the Pulpit',
   },
   contact: {
-    email: 'events@moledecc.co.ke',
+    email: 'moledeccleadership@gmail.com',
     phone: '0723 463 564',
   },
 }

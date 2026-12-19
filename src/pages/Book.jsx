@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icons'
 import { BOOK_PRODUCT, EVENT } from '../data/content'
-import { api, fmtKsh } from '../lib/api'
+import BookStock from '../components/BookStock'
+import { api, fmtKsh, useBookStock } from '../lib/api'
 
 const STEPS = ['Order', 'Registration', 'Review', 'Payment']
 
@@ -97,7 +98,10 @@ export default function Book() {
   const [failReason, setFailReason] = useState('')
 
   const cat = BOOK_PRODUCT
-  const maxQty = EVENT.maxPerBooking
+  const stock = useBookStock()
+  const soldOut = stock?.total != null && stock.available === 0
+  const maxQty =
+    stock?.total != null ? Math.min(EVENT.maxPerBooking, stock.available) : EVENT.maxPerBooking
   const subtotal = cat.price * qty
   const total = subtotal
 
@@ -272,11 +276,13 @@ export default function Book() {
                 </div>
               </div>
 
+              <BookStock stock={stock} className="mt-4" />
+
               <div className="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
                 <div>
                   <p className="text-sm font-semibold text-brand-950">Number of copies</p>
                   <p className="text-xs text-slate-500">
-                    Up to {EVENT.maxPerBooking} per order · collect them all at the signing
+                    Up to {Math.max(1, maxQty)} per order · collect them all at the signing
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -306,9 +312,10 @@ export default function Book() {
                 </p>
                 <button
                   onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-800 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-700"
+                  disabled={soldOut}
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-800 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Continue <Icon name="arrowRight" className="h-4 w-4" />
+                  {soldOut ? 'Sold out' : 'Continue'} <Icon name="arrowRight" className="h-4 w-4" />
                 </button>
               </div>
             </div>

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 const ADMIN_TOKEN_KEY = 'mtv_admin_token'
 
 /**
@@ -64,6 +66,23 @@ async function request(path, { method = 'GET', body, auth = false, headers = {} 
     throw err
   }
   return data
+}
+
+/** Live book stock ({ total, sold, reserved, available }); null until loaded or on error. */
+export function useBookStock() {
+  const [stock, setStock] = useState(null)
+  useEffect(() => {
+    let cancelled = false
+    request('/event')
+      .then((d) => {
+        if (!cancelled) setStock(d?.bookStock ?? null)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return stock
 }
 
 export const api = {
