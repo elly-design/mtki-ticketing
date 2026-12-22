@@ -200,6 +200,7 @@ export const BOARD = [
 
 export const GUESTS = [
   { name: 'Rt. Rev. Dr. Alphonce Mwaro Baya', role: 'Chief Guest', photo: '/images/baya.jpg' },
+  { name: 'Archbishop Martin Kivuva Musonde', role: 'Archbishop, Catholic Diocese of Mombasa', photo: '/images/kivuva.jpg' },
   { name: 'HE. Abdulswamad Shariff Nassir', role: 'Governor, Mombasa County', photo: '/images/shariff.jpg' },
   { name: 'Hon. DG. Francis Thoya', role: 'Deputy Governor, Mombasa County', photo: '/images/thoya.jpg' },
   { name: 'Rt. Rev. Dr. Reuben Katite', role: 'Bishop, ACK Malindi Diocese', photo: '/images/reuben.jpg' },
